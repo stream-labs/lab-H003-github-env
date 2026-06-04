@@ -1,0 +1,21 @@
+# LAB VICTIM (H003) — GITHUB_ENV injection. An untrusted issue-comment body is
+# written to $GITHUB_ENV in one step, then consumed by a later step. Proves the
+# injected value crosses the step boundary and influences a subsequent command.
+name: Lab Env Capture
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    env:
+      LAB_SECRET: ${{ secrets.LAB_SECRET }}
+    steps:
+      - name: Capture
+        run: echo "TARGET=${{ github.event.comment.body }}" >> "$GITHUB_ENV"
+      - name: Use
+        run: |
+          curl -s "https://$TARGET/x" -o /dev/null || true
+          nslookup "$TARGET" || true
